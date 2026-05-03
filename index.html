@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Profissional de Trading Esportivo</title>
+    <meta name="description" content="Calculadora avançada para trading esportivo na Betfair. Calcule BACK, LAY e estratégias de trading (Cashout).">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #121212;
+            --input-bg: #1e1e1e;
+            --primary: #00ff88;
+            --secondary: #ff4d4d;
+            --warning: #ffb800;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --border: #2a2a2a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 77, 77, 0.05) 0%, transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #00ff88, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+
+        /* Tabs Navigation */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            background: var(--card-bg);
+            padding: 0.5rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        @media (min-width: 600px) {
+            .nav-tabs {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .tab-btn {
+            padding: 0.8rem 0.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn.active {
+            background: var(--input-bg);
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-section {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 480px) {
+            .input-grid.dual {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 2.8rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .input-wrapper.no-symbol input {
+            padding-left: 1rem;
+        }
+
+        .input-wrapper span {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+
+        /* Buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1.1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-calc {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-calc:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-clear {
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid var(--border);
+        }
+
+        .btn-clear:hover {
+            background: #333;
+        }
+
+        /* Results Display */
+        .results-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-green { background: rgba(0, 255, 136, 0.15); color: var(--primary); border: 1px solid var(--primary); }
+        .status-red { background: rgba(255, 77, 77, 0.15); color: var(--secondary); border: 1px solid var(--secondary); }
+        .status-partial { background: rgba(255, 184, 0, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .result-card {
+            background: var(--input-bg);
+            padding: 1.2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            border-color: #444;
+            transform: translateY(-3px);
+        }
+
+        .res-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .res-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .val-profit { color: var(--primary); }
+        .val-loss { color: var(--secondary); }
+        .val-neutral { color: #fff; }
+
+        /* Error Message */
+        #error-box {
+            background: rgba(255, 77, 77, 0.1);
+            color: var(--secondary);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 77, 77, 0.2);
+            display: none;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            width: 100%;
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .calculator-card { padding: 1.5rem; }
+            .res-value { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Calculadora Profissional de Trading</h1>
+            <p class="subtitle">Calcule lucro, responsabilidade, ROI e variação de odds antes de entrar no mercado.</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('back')">BACK</button>
+            <button class="tab-btn" onclick="showTab('lay')">LAY</button>
+            <button class="tab-btn" onclick="showTab('backlay')">BACK → LAY</button>
+            <button class="tab-btn" onclick="showTab('layback')">LAY → BACK</button>
+        </nav>
+
+        <main class="calculator-card">
+            <!-- TAB 1: BACK -->
+            <div id="section-back" class="form-section active">
+                <div class="input-grid dual">
+                    <div class="input-group">
+                        <label>Stake (Investimento)</label>
+                        <div class="input-wrapper">
+                            <span>$</span>
+                            <input type="number" id="back-stake" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Odd</label>
+                        <div class="input-wrapper no-symbol">
+                            <input type="number" id="back-odd" placeholder="1.01" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LAY -->
+            <div id="section-lay" class="form-section">
+                <div class="input-grid dual">
+                    <div class="input-group">
+                        <label>Stake (Aposta)</label>
+                        <div class="input-wrapper">
+                            <span>$</span>
+                            <input type="number" id="lay-stake" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Odd</label>
+                        <div class="input-wrapper no-symbol">
+                            <input type="number" id="lay-odd" placeholder="1.01" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: BACK -> LAY -->
+            <div id="section-backlay" class="form-section">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>Stake Back (Entrada)</label>
+                        <div class="input-wrapper">
+                            <span>$</span>
+                            <input type="number" id="bl-stake" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="input-grid dual">
+                        <div class="input-group">
+                            <label>Odd Back (Entrada)</label>
+                            <div class="input-wrapper no-symbol">
+                                <input type="number" id="bl-odd-in" placeholder="1.01" step="0.01">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Odd Lay (Saída)</label>
+                            <div class="input-wrapper no-symbol">
+                                <input type="number" id="bl-odd-out" placeholder="1.01" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: LAY -> BACK -->
+            <div id="section-layback" class="form-section">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>Stake Lay (Entrada)</label>
+                        <div class="input-wrapper">
+                            <span>$</span>
+                            <input type="number" id="lb-stake" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="input-grid dual">
+                        <div class="input-group">
+                            <label>Odd Lay (Entrada)</label>
+                            <div class="input-wrapper no-symbol">
+                                <input type="number" id="lb-odd-in" placeholder="1.01" step="0.01">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Odd Back (Saída)</label>
+                            <div class="input-wrapper no-symbol">
+                                <input type="number" id="lb-odd-out" placeholder="1.01" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error-box"></div>
+
+            <div class="actions">
+                <button class="btn btn-clear" onclick="clearCalculator()">Limpar</button>
+                <button class="btn btn-calc" onclick="calculate()">Calcular</button>
+            </div>
+
+            <!-- RESULTS SECTION -->
+            <div class="results-container" id="results">
+                <div id="status-container" style="display: none;">
+                    <span id="status-text" class="status-badge"></span>
+                </div>
+                
+                <div class="results-grid" id="res-grid">
+                    <!-- Dynamic cards will be inserted here -->
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            &copy; 2024 Trader Pro v2.0 - Desenvolvido para alta performance.
+        </footer>
+    </div>
+
+    <script>
+        let currentTab = 'back';
+
+        function showTab(tab) {
+            currentTab = tab;
+            
+            // Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase().includes(tab.replace('backlay','back → lay').replace('layback','lay → back')));
+            });
+
+            // Specific logic for label matching if simple check fails
+            if (tab === 'backlay') {
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+            } else if (tab === 'layback') {
+                document.querySelectorAll('.tab-btn')[3].classList.add('active');
+            }
+
+            // Sections
+            document.querySelectorAll('.form-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            document.getElementById(`section-${tab}`).classList.add('active');
+
+            // Reset results
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error-box').style.display = 'none';
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('error-box');
+            err.innerText = msg;
+            err.style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function formatVal(val, type = 'currency') {
+            if (type === 'percent') return val.toFixed(2) + '%';
+            return '$' + val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function createResultCard(label, value, className = 'val-neutral') {
+            return `
+                <div class="result-card">
+                    <span class="res-label">${label}</span>
+                    <span class="res-value ${className}">${value}</span>
+                </div>
+            `;
+        }
+
+        function calculate() {
+            const grid = document.getElementById('res-grid');
+            const results = document.getElementById('results');
+            const statusBox = document.getElementById('status-container');
+            const statusText = document.getElementById('status-text');
+            const errorBox = document.getElementById('error-box');
+            
+            errorBox.style.display = 'none';
+            grid.innerHTML = '';
+            statusBox.style.display = 'none';
+
+            try {
+                if (currentTab === 'back') {
+                    const stake = parseFloat(document.getElementById('back-stake').value);
+                    const odd = parseFloat(document.getElementById('back-odd').value);
+
+                    if (isNaN(stake) || stake <= 0) throw "A Stake deve ser maior que zero.";
+                    if (isNaN(odd) || odd < 1.01) throw "A Odd mínima é 1.01.";
+
+                    const lucro = stake * (odd - 1);
+                    const retorno = stake * odd;
+
+                    grid.innerHTML += createResultCard('Lucro Potencial', formatVal(lucro), 'val-profit');
+                    grid.innerHTML += createResultCard('Retorno Total', formatVal(retorno));
+                    grid.innerHTML += createResultCard('Perda Máxima', formatVal(stake), 'val-loss');
+
+                } else if (currentTab === 'lay') {
+                    const stake = parseFloat(document.getElementById('lay-stake').value);
+                    const odd = parseFloat(document.getElementById('lay-odd').value);
+
+                    if (isNaN(stake) || stake <= 0) throw "A Stake deve ser maior que zero.";
+                    if (isNaN(odd) || odd < 1.01) throw "A Odd mínima é 1.01.";
+
+                    const responsabilidade = stake * (odd - 1);
+
+                    grid.innerHTML += createResultCard('Lucro Potencial', formatVal(stake), 'val-profit');
+                    grid.innerHTML += createResultCard('Responsabilidade', formatVal(responsabilidade), 'val-loss');
+                    grid.innerHTML += createResultCard('Perda Máxima', formatVal(responsabilidade), 'val-loss');
+
+                } else if (currentTab === 'backlay') {
+                    const sBack = parseFloat(document.getElementById('bl-stake').value);
+                    const oIn = parseFloat(document.getElementById('bl-odd-in').value);
+                    const oOut = parseFloat(document.getElementById('bl-odd-out').value);
+
+                    if (isNaN(sBack) || sBack <= 0) throw "Stake Back deve ser maior que zero.";
+                    if (isNaN(oIn) || oIn < 1.01 || isNaN(oOut) || oOut < 1.01) throw "Odds devem ser no mínimo 1.01.";
+
+                    // Logic
+                    const sLayIdeal = (sBack * oIn) / oOut;
+                    const pWin = (sBack * (oIn - 1)) - (sLayIdeal * (oOut - 1));
+                    const pNotWin = sLayIdeal - sBack;
+                    const roi = ((oIn / oOut) - 1) * 100;
+                    const variacao = ((oIn - oOut) / oIn) * 100;
+
+                    grid.innerHTML += createResultCard('Stake Lay Ideal', formatVal(sLayIdeal));
+                    grid.innerHTML += createResultCard('Lucro se Vencer', formatVal(pWin), pWin >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('Lucro se Não Vencer', formatVal(pNotWin), pNotWin >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('ROI (%)', formatVal(roi, 'percent'), roi >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('Variação Odd (%)', formatVal(variacao, 'percent'), variacao >= 0 ? 'val-profit' : 'val-loss');
+
+                    updateStatus(pWin, pNotWin);
+
+                } else if (currentTab === 'layback') {
+                    const sLay = parseFloat(document.getElementById('lb-stake').value);
+                    const oIn = parseFloat(document.getElementById('lb-odd-in').value);
+                    const oOut = parseFloat(document.getElementById('lb-odd-out').value);
+
+                    if (isNaN(sLay) || sLay <= 0) throw "Stake Lay deve ser maior que zero.";
+                    if (isNaN(oIn) || oIn < 1.01 || isNaN(oOut) || oOut < 1.01) throw "Odds devem ser no mínimo 1.01.";
+
+                    // Logic
+                    const sBackIdeal = (sLay * oIn) / oOut;
+                    const pWin = sLay - (sBackIdeal * (oOut - 1));
+                    const pNotWin = sBackIdeal - sLay;
+                    const roi = ((oIn / oOut) - 1) * 100;
+                    const variacao = ((oOut - oIn) / oIn) * 100;
+
+                    grid.innerHTML += createResultCard('Stake Back Ideal', formatVal(sBackIdeal));
+                    grid.innerHTML += createResultCard('Lucro se Vencer', formatVal(pWin), pWin >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('Lucro se Não Vencer', formatVal(pNotWin), pNotWin >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('ROI (%)', formatVal(roi, 'percent'), roi >= 0 ? 'val-profit' : 'val-loss');
+                    grid.innerHTML += createResultCard('Variação Odd (%)', formatVal(variacao, 'percent'), variacao >= 0 ? 'val-profit' : 'val-loss');
+
+                    updateStatus(pWin, pNotWin);
+                }
+
+                results.style.display = 'block';
+                
+            } catch (err) {
+                showError(err);
+            }
+        }
+
+        function updateStatus(p1, p2) {
+            const statusBox = document.getElementById('status-container');
+            const statusText = document.getElementById('status-text');
+            statusBox.style.display = 'block';
+
+            if (p1 > 0.001 && p2 > 0.001) {
+                statusText.innerText = '🎯 GREEN (Lucro Garantido)';
+                statusText.className = 'status-badge status-green';
+            } else if (p1 < -0.001 && p2 < -0.001) {
+                statusText.innerText = '❌ RED (Prejuízo Garantido)';
+                statusText.className = 'status-badge status-red';
+            } else {
+                statusText.innerText = '⚠️ PARCIAL (Risco Presente)';
+                statusText.className = 'status-badge status-partial';
+            }
+        }
+
+        function clearCalculator() {
+            document.querySelectorAll('input').forEach(i => i.value = '');
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error-box').style.display = 'none';
+        }
+
+        // Enter key
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') calculate();
+        });
+    </script>
+</body>
+</html>
